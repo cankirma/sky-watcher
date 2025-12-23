@@ -1,0 +1,44 @@
+services:
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  ingestor:
+    build:
+      context: ./ingestor
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - REDIS_STREAM_KEY=flight_data
+    depends_on:
+      - redis
+    restart: always
+
+  broadcaster:
+    build:
+      context: ./broadcaster
+    ports:
+      - "3000:3000"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - REDIS_STREAM_KEY=flight_data
+      - PORT=3000
+      - ALLOWED_ORIGINS=http://localhost:5173
+    depends_on:
+      - redis
+    restart: always
+
+  webclient:
+    build:
+      context: ./webclient
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_WS_URL=ws://localhost:3000/ws
+    depends_on:
+      - broadcaster
+
+volumes:
+  redis_data:
