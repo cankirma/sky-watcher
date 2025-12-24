@@ -1,0 +1,13 @@
+# General
+.DS_Store
+.env
+
+# Rust (Ingestor)
+ingestor/target/
+
+# Go (Broadcaster)
+broadcaster/main
+
+# Node (Web Client)
+webclient/node_modules/
+webclient/dist/
